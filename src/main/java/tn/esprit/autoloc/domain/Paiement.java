@@ -26,4 +26,7 @@ public class Paiement {
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
     private ModePaiement modePaiement;
+
+    @ManyToOne
+    private Contrat contrat;
 }
