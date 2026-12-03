@@ -1,59 +1,93 @@
 
 package tn.esprit.autoloc.web.controller;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.service.IAgence;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/agences")
+@RequestMapping("/agences")
 @RequiredArgsConstructor
-@Tag(name = "Agence", description = "Gestion des agences AutoLoc")
+@Tag(name = "Agences", description = "Gestion des agences")
 public class AgenceController {
 
     private final IAgence agenceService;
 
-    @PostMapping
-    @Operation(summary = "Ajouter une agence")
-    public ResponseEntity<Agence> addAgence(@RequestBody Agence agence) {
-        Agence nouvelleAgence = agenceService.addAgence(agence);
-        return ResponseEntity.status(HttpStatus.CREATED).body(nouvelleAgence);
-    }
-
+    // GET : récupérer toutes les agences
     @GetMapping
-    @Operation(summary = "Afficher toutes les agences")
-    public ResponseEntity<List<Agence>> getAllAgences() {
-        return ResponseEntity.ok(agenceService.retrieveAgence());
+    @Operation(summary = "Lister toutes les agences")
+    @ApiResponse(responseCode = "200", description = "Liste des agences récupérée")
+    public List<Agence> retrieveAgence() {
+        return agenceService.retrieveAgence();
     }
 
+    // GET : récupérer une agence par son identifiant
     @GetMapping("/{id}")
-    @Operation(summary = "Rechercher une agence par son identifiant")
-    public ResponseEntity<Agence> getAgenceById(@PathVariable long id) {
-        return ResponseEntity.ok(agenceService.retrieveById(id));
+    @Operation(summary = "Consulter une agence par son identifiant")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Agence trouvée"),
+            @ApiResponse(responseCode = "404", description = "Agence introuvable")
+    })
+    public Agence retrieveById(
+            @Parameter(description = "Identifiant de l'agence")
+            @PathVariable Long id) {
+        return agenceService.retrieveById(id);
     }
 
+    // POST : ajouter une agence
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Ajouter une nouvelle agence")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Agence créée avec succès"),
+            @ApiResponse(responseCode = "400", description = "Données invalides")
+    })
+    public Agence addAgence(@RequestBody Agence agence) {
+        return agenceService.addAgence(agence);
+    }
+
+    // PUT : modifier une agence
     @PutMapping("/{id}")
     @Operation(summary = "Modifier une agence")
-    public ResponseEntity<Agence> updateAgence(
-            @PathVariable long id,
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Agence modifiée avec succès"),
+            @ApiResponse(responseCode = "404", description = "Agence introuvable"),
+            @ApiResponse(responseCode = "400", description = "Données invalides")
+    })
+    public Agence updateAgence(
+            @Parameter(description = "Identifiant de l'agence")
+            @PathVariable Long id,
             @RequestBody Agence agence) {
 
         agence.setIdAgence(id);
-        return ResponseEntity.ok(agenceService.updateAgence(agence));
+
+        return agenceService.updateAgence(agence);
     }
 
+    // DELETE : supprimer une agence
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Supprimer une agence")
-    public ResponseEntity<Void> deleteAgence(@PathVariable long id) {
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Agence supprimée avec succès"),
+            @ApiResponse(responseCode = "404", description = "Agence introuvable")
+    })
+    public void deleteAgence(
+            @Parameter(description = "Identifiant de l'agence")
+            @PathVariable Long id) {
         agenceService.deleteAgence(id);
-        return ResponseEntity.noContent().build();
     }
 }
+
 

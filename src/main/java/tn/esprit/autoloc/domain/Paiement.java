@@ -1,7 +1,9 @@
+
 package tn.esprit.autoloc.domain;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -28,5 +30,6 @@ public class Paiement {
     private ModePaiement modePaiement;
 
     @ManyToOne
+    @JsonBackReference("contrat-paiements")
     private Contrat contrat;
 }
